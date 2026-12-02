@@ -1,0 +1,20 @@
+{
+  "author": {
+    "name": "barakplasma"
+  },
+  "description": "Build a Flappy Bird game with HTML5 Canvas, handling physics, collision detection, scoring, and game loop patterns.",
+  "homepage": "https://github.com/barakplasma/agent-plugins",
+  "keywords": [
+    "game",
+    "flappy-bird",
+    "canvas",
+    "html5",
+    "javascript",
+    "physics",
+    "animation"
+  ],
+  "license": "Apache-2.0",
+  "name": "flappy-bird",
+  "repository": "https://github.com/barakplasma/agent-plugins",
+  "version": "1.0.0"
+}

@@ -1,0 +1,43 @@
+{
+  "name": "flappy-bird",
+  "version": "1.0.0",
+  "description": "Build a Flappy Bird game with HTML5 Canvas, handling physics, collision detection, scoring, and game loop patterns.",
+  "author": {
+    "name": "barakplasma",
+    "url": "https://github.com/barakplasma/agent-plugins"
+  },
+  "homepage": "https://github.com/barakplasma/agent-plugins",
+  "repository": "https://github.com/barakplasma/agent-plugins",
+  "license": "Apache-2.0",
+  "keywords": [
+    "game",
+    "flappy-bird",
+    "canvas",
+    "html5",
+    "javascript",
+    "physics",
+    "animation"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Flappy Bird",
+    "shortDescription": "Build a Flappy Bird game with HTML5 Canvas.",
+    "longDescription": "Full guidance for implementing a Flappy Bird clone: physics, pipes, collision detection, scoring, and game loop patterns using HTML5 Canvas and vanilla JavaScript.",
+    "defaultPrompt": [
+      "Build a Flappy Bird game in HTML5 Canvas.",
+      "Create a Flappy Bird clone with JavaScript.",
+      "Add pipe obstacles and collision detection to my Flappy Bird game."
+    ],
+    "developerName": "barakplasma",
+    "category": "Game Development",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://github.com/barakplasma/agent-plugins",
+    "privacyPolicyURL": "https://github.com/barakplasma/agent-plugins/blob/main/PRIVACY.md",
+    "termsOfServiceURL": "https://github.com/barakplasma/agent-plugins/blob/main/LICENSE",
+    "brandColor": "#FFD700"
+  }
+}

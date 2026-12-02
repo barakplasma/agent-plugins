@@ -10,6 +10,28 @@
   },
   "plugins": [
     {
+      "category": "game",
+      "description": "Build a Flappy Bird game with HTML5 Canvas, handling physics, collision detection, scoring, and game loop patterns.",
+      "keywords": [
+        "game",
+        "flappy-bird",
+        "canvas",
+        "html5",
+        "javascript",
+        "physics",
+        "animation"
+      ],
+      "name": "flappy-bird",
+      "source": "./plugins/flappy-bird",
+      "tags": [
+        "game",
+        "html5",
+        "canvas",
+        "javascript"
+      ],
+      "version": "1.0.0"
+    },
+    {
       "category": "location",
       "description": "Guide developers through adding maps, places search, geocoding, routing, and other geospatial features with Amazon Location Service, including authentication setup, SDK integration, and best practices.",
       "keywords": [
