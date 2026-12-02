@@ -31,7 +31,7 @@
     "longDescription": "Analyze AWS-deployed services and codebases to generate structured technical documentation with source-of-truth citations linking every finding back to code.",
     "defaultPrompt": [
       "Analyze this codebase and generate documentation.",
-      "I inherited this code — help me understand and document it.",
+      "I inherited this code \u2014 help me understand and document it.",
       "Document the architecture and components of this service."
     ],
     "developerName": "Amazon Web Services",

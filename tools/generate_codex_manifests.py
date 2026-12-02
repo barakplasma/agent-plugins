@@ -83,6 +83,16 @@ INTERFACE_METADATA = {
             "Generate CDK to deploy this app on AWS.",
         ],
     },
+    "codebase-documentor-for-aws": {
+        "displayName": "Codebase Documentor for AWS",
+        "shortDescription": "Analyze codebases and generate structured technical documentation with citations.",
+        "longDescription": "Analyze AWS-deployed services and codebases to generate structured technical documentation with source-of-truth citations linking every finding back to code.",
+        "defaultPrompt": [
+            "Analyze this codebase and generate documentation.",
+            "I inherited this code — help me understand and document it.",
+            "Document the architecture and components of this service.",
+        ],
+    },
     "migration-to-aws": {
         "displayName": "Migration to AWS",
         "shortDescription": "Discover GCP workloads and plan a migration path to AWS.",
@@ -101,6 +111,16 @@ INTERFACE_METADATA = {
             "Plan a SageMaker AI workflow for this project.",
             "Help me fine-tune and deploy a model on AWS.",
             "Review this ML setup for SageMaker best practices.",
+        ],
+    },
+    "autonomous-cloud-coding-agents": {
+        "displayName": "Autonomous Cloud Coding Agents",
+        "shortDescription": "Set up autonomous AI coding agents on AWS from scratch.",
+        "longDescription": "Step-by-step setup for the sample-autonomous-cloud-coding-agents infrastructure: CDK deployment, GitHub App integration, IAM configuration, AgentCore Runtime agent execution, and end-to-end verification.",
+        "defaultPrompt": [
+            "Set up autonomous cloud coding agents on my AWS account.",
+            "Deploy the autonomous coding agents infrastructure with CDK.",
+            "Walk me through configuring GitHub App for autonomous agents on AWS.",
         ],
     },
 }
