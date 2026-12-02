@@ -253,8 +253,7 @@
         "coding-agents",
         "ai-agents",
         "bedrock",
-        "ecs",
-        "fargate",
+        "agentcore",
         "cdk",
         "github",
         "devops",
@@ -266,7 +265,7 @@
         "aws",
         "autonomous-agents",
         "bedrock",
-        "ecs",
+        "agentcore",
         "devops"
       ],
       "version": "1.0.0"

@@ -2,9 +2,14 @@
 
 ## Overview
 
-The autonomous cloud coding agents system follows an event-driven, containerized architecture.
-A task submitted to an SQS queue triggers an ECS Fargate task that runs the AI coding agent,
+The autonomous cloud coding agents system uses **Amazon Bedrock AgentCore Runtime** as the
+managed compute layer — no ECS clusters, container registries, or VPC configuration to maintain.
+Submit a task to an SQS queue; AgentCore Runtime picks it up, runs the AI coding agent,
 clones the target repository, executes the requested coding task, and opens a pull request.
+
+> **Region**: this guide defaults to `eu-west-1`. If you need a different region, respond with
+> the region code (e.g. `us-east-1`) and the instructions will adapt accordingly. Confirm that
+> your target Claude model is available in that region before deploying.
 
 ```
 GitHub (webhook/PAT)
@@ -13,15 +18,15 @@ GitHub (webhook/PAT)
     SQS Queue ──────────────────────────────────────┐
         │                                           │
         ▼                                           │
-  ECS Fargate Task                         CloudWatch Logs
-  (agent container)                                 │
+  AgentCore Runtime                        CloudWatch Logs
+  (managed agent)                                   │
         │                                           │
-        ├── pulls model via Amazon Bedrock           │
-        ├── clones repo via GitHub App/PAT           │
-        ├── writes workspace to S3/EFS               │
-        └── opens PR via GitHub App                  │
-                                                     │
-  IAM Role ─────────────────────────────────────────┘
+        ├── calls Amazon Bedrock (Claude)           │
+        ├── integrates with GitHub App/PAT          │
+        ├── writes artifacts to S3                  │
+        └── opens PR via GitHub App                 │
+                                                    │
+  IAM Role ──────────────────────────────────────────┘
   (least privilege: Bedrock + SQS + S3)
 ```
 
@@ -33,43 +38,39 @@ GitHub (webhook/PAT)
 - Each message contains the task description, target repo, and branch
 - **Visibility timeout**: set to agent execution time + buffer (default: 1 hour)
 - **Dead-letter queue (DLQ)**: catches messages that fail after `maxReceiveCount` retries
-- Agents poll the queue; ECS scales based on queue depth (optional — via Application Auto Scaling)
+- Agents are invoked on each message; AgentCore scales automatically with queue depth
 
-### Amazon ECS Fargate
+### Amazon Bedrock AgentCore Runtime
 
-- **Cluster**: isolated namespace for all agent tasks
-- **Task definition**: CPU/memory spec + container image + IAM task role + log config
-- **Task role**: grants the running container access to Bedrock, SQS, S3, Secrets Manager
-- **Execution role**: grants ECS itself the ability to pull images from ECR and write logs
-- **Fargate Spot**: ~70% cost reduction vs on-demand; acceptable for dev (may be interrupted)
-- **Networking**: private subnet with NAT Gateway (agents need outbound internet for GitHub/Bedrock)
+AgentCore Runtime is a fully managed execution environment for AI agents. AWS handles
+compute, networking, and scaling — no ECS clusters, ECR images, or VPC configuration required.
 
-**Recommended sizing (per agent task):**
+- **Managed runtime**: submit an agent definition (code + tools); AgentCore runs it on demand
+- **Built-in networking**: outbound internet access is managed by AWS — no NAT Gateway needed
+- **Auto-scaling**: scales to zero when idle; scales out as queue depth increases
+- **Sessions**: each agent invocation gets an isolated session context
+- **Logging**: execution logs are automatically forwarded to CloudWatch Logs
 
-| Scenario        | CPU      | Memory |
-| --------------- | -------- | ------ |
-| Dev/small tasks | 0.5 vCPU | 1 GB   |
-| Standard tasks  | 1 vCPU   | 2 GB   |
-| Large codebases | 2 vCPU   | 4 GB   |
+**Recommended configuration:**
 
-### Amazon ECR (Container Registry)
-
-- Stores the agent container image
-- **Lifecycle policy**: retain last 10 images (saves storage cost)
-- Image scanning enabled by default (Clair-based vulnerability scanning)
-- ECS pulls images on each task start — keep images slim for fast startup
+| Setting             | Value                                               |
+| ------------------- | --------------------------------------------------- |
+| Agent runtime model | `anthropic.claude-3-5-sonnet-20241022-v2:0`         |
+| Region              | `eu-west-1` (or your chosen region)                 |
+| Idle timeout        | 5 minutes (AgentCore stops billing when no session) |
+| Max sessions        | Set based on expected concurrency (default: 10)     |
 
 ### Amazon Bedrock
 
-- Agents call Bedrock's `InvokeModel` API to access Claude
-- The agent's IAM task role needs: `bedrock:InvokeModel` on the target model ARN
+- AgentCore Runtime calls Bedrock's `InvokeModel` API internally to access Claude
+- The AgentCore execution role needs: `bedrock:InvokeModel` on the target model ARN
 - Throughput: use **On-Demand** for dev; **Provisioned Throughput** for production SLAs
-- Region: deploy in a region where the target model is available
-  (Claude 3.5 Sonnet: `us-east-1`, `us-west-2`, `eu-west-1`, `ap-northeast-1`)
+- **Region**: default is `eu-west-1`
+  (Claude 3.5 Sonnet is also available in `us-east-1`, `us-west-2`, `ap-northeast-1`)
 
 ### Amazon S3 (Workspace Storage)
 
-- Each agent task gets an isolated prefix: `s3://bucket/tasks/{task-id}/`
+- Each agent invocation gets an isolated prefix: `s3://bucket/tasks/{task-id}/`
 - Used for: cloned repository snapshots, intermediate outputs, final artifacts
 - **Lifecycle policy**: expire task workspaces after 30 days
 - **Encryption**: SSE-S3 by default; use SSE-KMS for regulated workloads
@@ -84,29 +85,17 @@ Stores sensitive configuration:
 | `/autonomous-agents/github/app-id`          | GitHub App ID                |
 | `/autonomous-agents/github/installation-id` | GitHub App installation ID   |
 
-The ECS task role gets `secretsmanager:GetSecretValue` on these paths only.
-
-### Amazon VPC
-
-```
-VPC (10.0.0.0/16)
-├── Public Subnet (10.0.1.0/24)   → Internet Gateway, NAT Gateway
-└── Private Subnet (10.0.2.0/24)  → ECS Fargate tasks
-```
-
-- ECS tasks run in **private subnets** — no inbound internet access
-- Outbound traffic (GitHub, Bedrock regional endpoint) routes through **NAT Gateway**
-- **VPC endpoints** for S3 and Secrets Manager (optional, reduces NAT Gateway traffic)
+The AgentCore execution role gets `secretsmanager:GetSecretValue` on these paths only.
 
 ### Amazon CloudWatch
 
-- **Log groups**: one per ECS task definition (default retention: 30 days)
-- **Metrics**: ECS CPU/memory, SQS queue depth (for auto-scaling)
+- **Log groups**: one per AgentCore agent (default retention: 30 days)
+- **Metrics**: AgentCore invocation count, duration, error rate; SQS queue depth
 - **Alarms**: DLQ message count > 0 → alert on failed tasks
 
 ## IAM Roles
 
-### Agent Task Role (attached to running container)
+### AgentCore Execution Role (used by the agent at runtime)
 
 ```json
 {
@@ -115,12 +104,12 @@ VPC (10.0.0.0/16)
     {
       "Effect": "Allow",
       "Action": ["bedrock:InvokeModel", "bedrock:InvokeModelWithResponseStream"],
-      "Resource": "arn:aws:bedrock:REGION::foundation-model/anthropic.claude-*"
+      "Resource": "arn:aws:bedrock:eu-west-1::foundation-model/anthropic.claude-*"
     },
     {
       "Effect": "Allow",
       "Action": ["sqs:ReceiveMessage", "sqs:DeleteMessage", "sqs:ChangeMessageVisibility"],
-      "Resource": "arn:aws:sqs:REGION:ACCOUNT:autonomous-agents-queue"
+      "Resource": "arn:aws:sqs:eu-west-1:ACCOUNT:autonomous-agents-queue"
     },
     {
       "Effect": "Allow",
@@ -133,38 +122,46 @@ VPC (10.0.0.0/16)
     {
       "Effect": "Allow",
       "Action": "secretsmanager:GetSecretValue",
-      "Resource": "arn:aws:secretsmanager:REGION:ACCOUNT:secret:/autonomous-agents/github/*"
+      "Resource": "arn:aws:secretsmanager:eu-west-1:ACCOUNT:secret:/autonomous-agents/github/*"
     }
   ]
 }
 ```
 
-### ECS Task Execution Role (used by ECS control plane)
+### AgentCore Service Role (used by AgentCore control plane)
 
-Standard AWS-managed policy: `AmazonECSTaskExecutionRolePolicy`, plus:
+Trust policy principal: `bedrock.amazonaws.com`
 
 ```json
 {
   "Effect": "Allow",
-  "Action": ["ecr:GetAuthorizationToken", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"],
+  "Action": [
+    "bedrock-agentcore:StartAgentRuntime",
+    "bedrock-agentcore:StopAgentRuntime",
+    "logs:CreateLogGroup",
+    "logs:CreateLogDelivery",
+    "logs:PutLogEvents"
+  ],
   "Resource": "*"
 }
 ```
 
 ## Scaling Strategies
 
-**Manual scaling** (dev): set ECS service desired count to 0 when idle, 1+ when processing.
+**Automatic scaling (default with AgentCore):**
 
-**Automatic scaling** (production):
+AgentCore Runtime scales automatically — no manual configuration needed. Each incoming SQS
+message triggers an agent invocation; AgentCore manages concurrency limits.
 
 ```
 SQS queue depth (ApproximateNumberOfMessagesVisible)
         │
         ▼
-Application Auto Scaling
+AgentCore Runtime (auto-scales; max sessions = configurable)
         │
         ▼
-ECS Service (min=0, max=10, scale-out threshold=1 message, scale-in after 5 min idle)
+Agent executes, posts PR, session ends (billing stops)
 ```
 
-Configure via CDK `aws_applicationautoscaling.StepScalingPolicy`.
+**Manual concurrency cap** (cost control): set `maxConcurrentSessions` in the AgentCore
+agent definition to limit parallel spend during development.

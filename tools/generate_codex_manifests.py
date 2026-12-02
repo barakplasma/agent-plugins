@@ -116,7 +116,7 @@ INTERFACE_METADATA = {
     "autonomous-cloud-coding-agents": {
         "displayName": "Autonomous Cloud Coding Agents",
         "shortDescription": "Set up autonomous AI coding agents on AWS from scratch.",
-        "longDescription": "Step-by-step setup for the sample-autonomous-cloud-coding-agents infrastructure: CDK deployment, GitHub App integration, IAM configuration, ECS Fargate agent execution, and end-to-end verification.",
+        "longDescription": "Step-by-step setup for the sample-autonomous-cloud-coding-agents infrastructure: CDK deployment, GitHub App integration, IAM configuration, AgentCore Runtime agent execution, and end-to-end verification.",
         "defaultPrompt": [
             "Set up autonomous cloud coding agents on my AWS account.",
             "Deploy the autonomous coding agents infrastructure with CDK.",

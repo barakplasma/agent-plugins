@@ -3,9 +3,9 @@ name: autonomous-cloud-coding-agents
 description: "Set up autonomous cloud coding agents on AWS from scratch. Triggers on
   phrases like: set up autonomous agents on AWS, deploy coding agents to AWS, run background
   agents in the cloud, configure AWS for autonomous coding agents, install sample-autonomous-cloud-coding-agents,
-  set up agent infrastructure on AWS, deploy AI agents to ECS, run Claude agents on AWS.
-  Guides through the full setup: prerequisites, CDK deployment, GitHub App integration,
-  IAM configuration, and verification."
+  set up agent infrastructure on AWS, deploy AI agents with AgentCore, run Claude agents on AWS.
+  Guides through the full setup: prerequisites, CDK deployment using AgentCore Runtime, GitHub
+  App integration, IAM configuration, and verification."
 ---
 
 # Autonomous Cloud Coding Agents on AWS
@@ -19,13 +19,11 @@ infrastructure on their own AWS account from scratch.
 Autonomous cloud coding agents run AI coding agents (such as Claude Code background agents)
 entirely in AWS — no local machine required. The system uses:
 
-- **Amazon ECS Fargate** — container compute for running agent tasks
-- **Amazon ECR** — private container registry for agent images
+- **Amazon Bedrock AgentCore Runtime** — fully managed agent compute (no ECS/VPC/NAT to manage)
 - **Amazon Bedrock** — AI model access (Claude) for the agents
 - **Amazon SQS** — task queue for distributing work to agents
 - **Amazon S3** — workspace storage and artifact persistence
 - **AWS IAM** — least-privilege roles for each agent and component
-- **Amazon VPC** — private networking with NAT Gateway for outbound access
 - **Amazon CloudWatch** — logs and metrics for all agent activity
 - **AWS Secrets Manager** — secure storage for GitHub credentials
 
@@ -39,11 +37,12 @@ entirely in AWS — no local machine required. The system uses:
 
 ## Defaults
 
-- Region: `us-east-1` (Bedrock model availability; override with `--region`)
-- Agent compute: Fargate Spot (cost-optimized for dev; use `ON_DEMAND` for production)
-- Concurrency: 1 agent per task by default; scale via ECS service desired count
-- Storage: EFS-backed agent workspace (persists across task retries)
-- Container image: pre-built from the sample repo; rebuild with `docker build` if customizing
+- Region: `eu-west-1` (default; say your preferred region to override — Claude 3.5 Sonnet is
+  available in `us-east-1`, `us-west-2`, `eu-west-1`, and `ap-northeast-1`)
+- Agent compute: AgentCore Runtime (fully managed; scales to zero when idle)
+- Concurrency: governed by `maxConcurrentSessions` in the AgentCore agent definition (default: 10)
+- Storage: S3-backed agent workspace per task invocation
+- Networking: managed by AgentCore — no VPC, NAT Gateway, or container registry to configure
 
 ## Step 1: Assess Prerequisites
 

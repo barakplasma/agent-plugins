@@ -7,9 +7,9 @@ infrastructure on your own AWS account from scratch.
 ## What it does
 
 The skill walks you through deploying an AWS environment where autonomous AI coding agents run
-entirely in the cloud — no local machine required. Submit a coding task, and an ECS Fargate
-container spins up, runs an AI coding agent (backed by Amazon Bedrock/Claude), clones your
-repository, implements the task, and opens a pull request.
+entirely in the cloud — no local machine required. Submit a coding task, and Amazon Bedrock
+AgentCore Runtime picks it up, runs an AI coding agent (backed by Amazon Bedrock/Claude), clones
+your repository, implements the task, and opens a pull request.
 
 ## Skills
 
@@ -19,12 +19,11 @@ repository, implements the task, and opens a pull request.
 
 ## Architecture
 
-- **Amazon ECS Fargate** — containerized agent execution
+- **Amazon Bedrock AgentCore Runtime** — fully managed agent execution (no VPC/ECS/NAT needed)
 - **Amazon Bedrock** — Claude AI model access
 - **Amazon SQS** — task queue
 - **Amazon S3** — workspace storage
 - **AWS IAM** — least-privilege roles
-- **Amazon VPC** — private networking
 - **Amazon CloudWatch** — logs and metrics
 - **AWS Secrets Manager** — GitHub credentials
 
