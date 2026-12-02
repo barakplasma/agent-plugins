@@ -1,0 +1,24 @@
+{
+  "author": {
+    "name": "Amazon Web Services"
+  },
+  "description": "Set up autonomous cloud coding agents on your own AWS account from scratch. Covers prerequisites, AWS infrastructure deployment via CDK, GitHub integration, IAM permissions, and end-to-end verification.",
+  "homepage": "https://github.com/awslabs/agent-plugins",
+  "keywords": [
+    "aws",
+    "autonomous-agents",
+    "coding-agents",
+    "ai-agents",
+    "bedrock",
+    "ecs",
+    "fargate",
+    "cdk",
+    "github",
+    "devops",
+    "automation"
+  ],
+  "license": "Apache-2.0",
+  "name": "autonomous-cloud-coding-agents",
+  "repository": "https://github.com/awslabs/agent-plugins",
+  "version": "1.0.0"
+}

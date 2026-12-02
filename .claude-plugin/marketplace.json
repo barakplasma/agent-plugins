@@ -243,6 +243,33 @@
         "generative-ai"
       ],
       "version": "1.3.0"
+    },
+    {
+      "category": "development",
+      "description": "Set up autonomous cloud coding agents on your own AWS account from scratch. Covers prerequisites, CDK deployment, GitHub App integration, IAM configuration, and end-to-end verification.",
+      "keywords": [
+        "aws",
+        "autonomous-agents",
+        "coding-agents",
+        "ai-agents",
+        "bedrock",
+        "ecs",
+        "fargate",
+        "cdk",
+        "github",
+        "devops",
+        "automation"
+      ],
+      "name": "autonomous-cloud-coding-agents",
+      "source": "./plugins/autonomous-cloud-coding-agents",
+      "tags": [
+        "aws",
+        "autonomous-agents",
+        "bedrock",
+        "ecs",
+        "devops"
+      ],
+      "version": "1.0.0"
     }
   ]
 }
